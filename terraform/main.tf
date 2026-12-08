@@ -113,6 +113,15 @@ resource "aws_dynamodb_table" "intake" {
 
   # No server_side_encryption block. Defaults to AWS-owned key.
   # GAP-02: capstone learner expected to add this with a customer-owned key.
+server_side_encryption {
+    enabled     = true
+    kms_key_arn = aws_kms_key.phi_cmk.arn
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
 }
 
 ######################################################################
@@ -172,18 +181,23 @@ resource "aws_iam_role_policy" "lambda_inline" {
   name = "intake-data-access"
   role = aws_iam_role.lambda.id
 
-  policy = jsonencode({
+    policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Effect   = "Allow"
-        Action   = "dynamodb:*"
+        Action   = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem"]
         Resource = aws_dynamodb_table.intake.arn
       },
       {
         Effect   = "Allow"
-        Action   = "s3:*"
-        Resource = ["${aws_s3_bucket.uploads.arn}", "${aws_s3_bucket.uploads.arn}/*"]
+        Action   = ["s3:PutObject", "s3:GetObject"]
+        Resource = ["${aws_s3_bucket.uploads.arn}/*"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.phi_cmk.arn
       }
     ]
   })
@@ -206,7 +220,22 @@ resource "aws_lambda_function" "intake" {
   }
 
   # GAP-05: no vpc_config block. Learner expected to add one referencing
-  # aws_subnet.private[*] and a hardened security group.
+  # aws_subnet.private[*] and a hardened security group.  
+reserved_concurrent_executions = 10
+
+  vpc_config {
+    subnet_ids         = aws_subnet.private[*].id
+    security_group_ids = [aws_security_group.lambda_vpc.id]
+  }
+
+  dead_letter_config {
+    target_arn = aws_sqs_queue.lambda_dlq.arn
+  }
+
+  tracing_config {
+    mode = "Active"
+  }
+
 }
 
 ######################################################################
@@ -238,6 +267,24 @@ resource "aws_apigatewayv2_stage" "default" {
   name        = "$default"
   auto_deploy = true
   # GAP-08: no access_log_settings. Learner expected to wire CloudWatch logs.
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.apigw_access.arn
+    format = jsonencode({
+      requestId      = "$context.requestId"
+      ip             = "$context.identity.sourceIp"
+      requestTime    = "$context.requestTime"
+      httpMethod     = "$context.httpMethod"
+      routeKey       = "$context.routeKey"
+      status         = "$context.status"
+      responseLength = "$context.responseLength"
+    })
+  }
+
+  default_route_settings {
+    throttling_burst_limit = 50
+    throttling_rate_limit  = 25
+  }
+
 }
 
 resource "aws_lambda_permission" "apigw" {
