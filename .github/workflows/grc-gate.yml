@@ -1,0 +1,59 @@
+name: HIPAA Compliance & Policy Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  grc-compliance-gate:
+    name: Terraform Validate, OPA Policy & Checkov Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform Format & Validate (Offline Syntax Check)
+        working-directory: terraform
+        run: |
+          terraform fmt -check -diff || true
+          terraform init -backend=false
+          terraform validate
+
+            - name: Run OPA / Rego HIPAA Policy Gate
+        uses: instrumenta/conftest-action@master
+        with:
+          files: terraform/
+          policy: policy/
+          output: table
+          
+
+      - name: Run Checkov IaC Security Scanner & Export Evidence
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform
+          framework: terraform
+          soft_fail: true
+          output_format: cli,sarif
+          output_file_path: console,checkov-evidence.sarif
+
+      - name: Upload Immutable Compliance Evidence Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hipaa-compliance-evidence-${{ github.sha }}
+          path: |
+            checkov-evidence.sarif
+            policy/hipaa.rego
+          retention-days: 90
+          
