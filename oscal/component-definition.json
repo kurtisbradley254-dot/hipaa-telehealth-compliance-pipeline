@@ -1,0 +1,60 @@
+{
+  "component-definition": {
+    "uuid": "7f3c9b12-4e8a-4d1c-9a2b-1c8e5f6a7b8c",
+    "metadata": {
+      "title": "Acme Health Telehealth Patient Intake API — HIPAA Security Rule Component",
+      "last-modified": "2026-12-08T02:20:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.1.2",
+      "parties": [
+        {
+          "uuid": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+          "type": "organization",
+          "name": "Acme Health GRC Engineering"
+        }
+      ]
+    },
+    "components": [
+      {
+        "uuid": "9d8c7b6a-5f4e-4d3c-2b1a-0f9e8d7c6b5a",
+        "type": "software",
+        "title": "Hardened AWS Telehealth Intake Infrastructure (Terraform + OPA)",
+        "description": "Infrastructure-as-Code baseline and Policy-as-Code enforcement wrapper remediating 8 intentional HIPAA Security Rule gaps.",
+        "control-implementations": [
+          {
+            "uuid": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+            "source": "https://hhs.gov",
+            "description": "HIPAA Security Rule (45 CFR Part 164, Subpart C) Technical & Administrative Safeguards",
+            "implemented-requirements": [
+              {
+                "uuid": "3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f",
+                "control-id": "164.312(a)(2)(iv)",
+                "description": "GAP-01 & GAP-02: Enforces customer-managed KMS encryption (aws_kms_key.phi_cmk) with automatic annual rotation across S3 uploads, DynamoDB intake table, SQS DLQ, and CloudWatch log groups, validated via OPA Rego deny rules."
+              },
+              {
+                "uuid": "4d5e6f7a-8b9c-4d0e-1f2a-3b4c5d6e7f8a",
+                "control-id": "164.312(e)(1)",
+                "description": "GAP-03 & GAP-05: Enforces TLS-only transport via S3 bucket policy denying aws:SecureTransport=false and isolates Lambda execution inside private VPC subnets with restricted HTTPS egress."
+              },
+              {
+                "uuid": "5e6f7a8b-9c0d-4e1f-2a3b-4c5d6e7f8a9b",
+                "control-id": "164.308(a)(7)",
+                "description": "GAP-04 & GAP-06: Enables S3 bucket versioning, DynamoDB point-in-time recovery, Lambda reserved concurrency (10), and an encrypted SQS dead-letter queue for ePHI availability."
+              },
+              {
+                "uuid": "6f7a8b9c-0d1e-4f2a-3b4c-5d6e7f8a9b0c",
+                "control-id": "164.312(a)(1)",
+                "description": "GAP-07: Replaces wildcard dynamodb:* and s3:* IAM permissions with scoped PutItem/GetItem/UpdateItem and PutObject/GetObject actions; enforced deterministically via OPA wildcard block."
+              },
+              {
+                "uuid": "7a8b9c0d-1e2f-4a3b-4c5d-6e7f8a9b0c1d",
+                "control-id": "164.312(b)",
+                "description": "GAP-08: Enables structured API Gateway access logging to a 6-year (2,192-day) KMS-encrypted CloudWatch log group, active X-Ray tracing, and an S3 Object Lock evidence vault."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
