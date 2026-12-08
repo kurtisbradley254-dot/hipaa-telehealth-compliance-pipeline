@@ -28,6 +28,14 @@ deny[msg] {
   msg := sprintf("[HIPAA § 164.312(a)(2)(iv)] KMS key '%s' must have enable_key_rotation = true.", [name])
 }
 
+# GAP-03: Require TLS-Only Transport Policy on S3 Buckets
+# HIPAA 45 CFR § 164.312(e)(1) — Transmission Security
+deny[msg] {
+  pol := input.resource.aws_s3_bucket_policy[name]
+  not contains(pol.policy, "aws:SecureTransport")
+  msg := sprintf("[HIPAA § 164.312(e)(1)] S3 bucket policy '%s' must explicitly enforce aws:SecureTransport.", [name])
+}
+
 # GAP-04: Require S3 Bucket Versioning for ePHI Recoverability
 # HIPAA 45 CFR § 164.308(a)(7) — Contingency Plan / Data Backup
 deny[msg] {
