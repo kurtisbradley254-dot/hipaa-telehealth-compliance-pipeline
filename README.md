@@ -33,7 +33,7 @@ This repository transforms a deliberately non-compliant AWS serverless telehealt
 ## Live Policy-as-Code Enforcement Proof
 To validate that the pipeline fails closed on non-compliant changes, a negative test pull request (`PR #1`) introduced a prohibited `s3:*` wildcard permission into `terraform/main.tf`. Open Policy Agent (`Conftest`) intercepted the pull request prior to merge and blocked deployment with the exact HIPAA citation:
 
-![OPA Policy Gate Blocking Wildcard IAM](YOUR_FILENAME.png)
+![OPA Policy Gate Blocking Wildcard IAM](opa-gate-proof.png)
 
 ## Four-Layer GRC Engineering Architecture
 
