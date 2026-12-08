@@ -191,7 +191,7 @@ resource "aws_iam_role_policy" "lambda_inline" {
       },
       {
         Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetObject"]
+        Action   = ["s3:*"]
         Resource = ["${aws_s3_bucket.uploads.arn}/*"]
       },
       {
