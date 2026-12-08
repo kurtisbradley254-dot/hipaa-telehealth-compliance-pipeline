@@ -30,7 +30,7 @@ jobs:
           terraform init -backend=false
           terraform validate
 
-            - name: Run OPA / Rego HIPAA Policy Gate
+        - name: Run OPA / Rego HIPAA Policy Gate
         uses: instrumenta/conftest-action@master
         with:
           files: terraform/
