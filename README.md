@@ -1,6 +1,6 @@
 # HIPAA Security Rule Hardening & Automated GRC Gate — Acme Health Intake API
 
-**[CI/CD Compliance Gate: Passing](actions/workflows/grc-gate.yml)** | **[Policy-as-Code: OPA / Rego](policy/hipaa.rego)** | **[Standard: NIST OSCAL v1.1.2](oscal/component-definition.json)**
+**[CI/CD Compliance Gate: Passing](.github/workflows/grc-gate.yml)**| **[Policy-as-Code: OPA / Rego](policy/hipaa.rego)** | **[Standard: NIST OSCAL v1.1.2](oscal/component-definition.json)**
 
 ## Overview
 This repository transforms a deliberately non-compliant AWS serverless telehealth Patient Intake API into an audit-defensible, policy-enforced architecture aligned with the **HIPAA Security Rule (45 CFR Part 164, Subpart C)**. Instead of relying on manual audit screenshots or post-deployment reviews, all eight infrastructure vulnerabilities (`GAP-01` through `GAP-08`) are remediated in Terraform and enforced deterministically in CI/CD via Open Policy Agent (OPA / Conftest), Checkov, and NIST OSCAL 1.1.2.
